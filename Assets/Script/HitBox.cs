@@ -32,10 +32,10 @@ public class HitBox : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Player"))
+        if (other.CompareTag("Enemy"))
         {
-            PlayerController playerController = other.GetComponent<PlayerController>();
-            playerController.ChangeState(playerController.playerTakeHit);
+            EnemyController enemyController = other.GetComponent<EnemyController>();
+            enemyController.ChangeState(enemyController.enemyTakeHit);
         }
     }
 }

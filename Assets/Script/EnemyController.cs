@@ -14,6 +14,8 @@ public class EnemyController : MonoBehaviour
     private IEnemyStatePattern currentState;
     public EnemyIdle enemyIdle;
     public EnemyAttack enemyAttack;
+
+    public EnemyTakeHit enemyTakeHit;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -26,6 +28,7 @@ public class EnemyController : MonoBehaviour
 
         enemyIdle = new EnemyIdle(this);
         enemyAttack = new EnemyAttack(this);
+        enemyTakeHit = new EnemyTakeHit(this);
         
         ChangeState(enemyIdle);
     }
@@ -33,7 +36,6 @@ public class EnemyController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-
         currentState?.Update();
     }
     
@@ -49,5 +51,10 @@ public class EnemyController : MonoBehaviour
         currentState.Enter();
     }
 
-
+    public void Recover()
+    {
+        Debug.Log("chay recover");
+        //isTakingHit = false;
+        ChangeState(enemyIdle);
+    }
 }
