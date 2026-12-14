@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class EnemySensor : MonoBehaviour
@@ -9,6 +10,13 @@ public class EnemySensor : MonoBehaviour
     public Color meshColor = Color.red;
     public int segments = 20;
 
+    [Header("Scan")]
+    public LayerMask layers;
+    private float count;
+    private Collider2D[] colliders = new Collider2D[20];
+    public float scanTimer = 0f;
+    public float scanFrequency = 10f;
+    public List<GameObject> objects = new List<GameObject>();
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -18,7 +26,12 @@ public class EnemySensor : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-
+        scanTimer -= Time.deltaTime;
+        if (scanTimer <= 0f)
+        {
+            Scan();
+            scanTimer = 1f / scanFrequency;
+        }
     }
 
     private void OnValidate()
@@ -71,10 +84,34 @@ public class EnemySensor : MonoBehaviour
         {
             mesh = CreateMesh();
         }
-
-
-
         Gizmos.color = meshColor;
         Gizmos.DrawMesh(mesh, transform.position, transform.rotation);
+    }
+
+    private void Scan()
+    {
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.SetLayerMask(layers);
+        filter.useTriggers = true;
+        count = Physics2D.OverlapCircle(
+            transform.position,
+            distance,
+            filter,
+            colliders);
+        Debug.Log("count: " + count);
+        objects.Clear();
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D tmp = colliders[i];
+            GameObject obj = tmp.gameObject;
+            if (obj == gameObject)
+                continue;
+            if (objects.Contains(obj) == false)
+            {
+                objects.Add(obj);
+                Debug.Log("obj: " + obj);
+            }
+        }
+
     }
 }

@@ -474,10 +474,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fbc8bf72bf4acf48b709bebc6f71b71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  distance: 15
+  distance: 12
   angle: 35
   meshColor: {r: 1, g: 0, b: 0, a: 1}
   segments: 20
+  layers:
+    serializedVersion: 2
+    m_Bits: 8
+  scanTimer: 0
+  scanFrequency: 10
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0

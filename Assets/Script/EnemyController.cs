@@ -6,19 +6,21 @@ public class EnemyController : MonoBehaviour
     [Header("Component")]
     public Animator _animator;
     private Attack attack;
-    
+
     [Header("Boolean")]
     public bool attackPlayer = false;
-    
+
     [Header("PlayerState")]
     private IEnemyStatePattern currentState;
     public EnemyIdle enemyIdle;
     public EnemyAttack enemyAttack;
     public EnemyTakeHit enemyTakeHit;
-
+    [Header("AI")]
+    public EnemySensor sensor;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        sensor = GetComponent<EnemySensor>();
     }
 
     private void Awake()
@@ -29,7 +31,7 @@ public class EnemyController : MonoBehaviour
         enemyIdle = new EnemyIdle(this);
         enemyAttack = new EnemyAttack(this);
         enemyTakeHit = new EnemyTakeHit(this);
-        
+
         ChangeState(enemyIdle);
     }
 
@@ -38,7 +40,7 @@ public class EnemyController : MonoBehaviour
     {
         currentState?.Update();
     }
-    
+
     public void ChangeState(IEnemyStatePattern newState)
     {
         Debug.Log("doi sang trang thai " + newState);
