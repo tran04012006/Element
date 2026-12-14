@@ -14,8 +14,8 @@ public class EnemyController : MonoBehaviour
     private IEnemyStatePattern currentState;
     public EnemyIdle enemyIdle;
     public EnemyAttack enemyAttack;
-
     public EnemyTakeHit enemyTakeHit;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
