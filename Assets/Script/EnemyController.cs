@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // Thuc thi hanh dong cua enemy. Viec CHON hanh dong do UtilityBrain lam;
@@ -15,8 +16,8 @@ public class EnemyController : MonoBehaviour
     public Transform attackRange;
 
     [Header("Movement")]
-    public float moveSpeed = 2f;
-    public float surfSpeed = 5f;
+    public float moveSpeed = 10f;
+    public float surfSpeed = 10f;
     public float jumpForce = 8f;
     public float tumbleForce = 6f;
     [Tooltip("So giay di mot huong truoc khi quay dau khi Patrol.")]
@@ -25,6 +26,18 @@ public class EnemyController : MonoBehaviour
     [Header("Combat")]
     public int healAmount = 20;
     public float defendDuration = 0.6f;
+    public int attack1Damage = 10;
+    public int attack2Damage = 15;
+    public int attack3Damage = 20;
+    public int superAttackDamage = 35;
+    public int airAttackDamage = 15;
+    [Tooltip("Luc day lui Player khi trung don cua Water.")]
+    public float knockbackForce = 5f;
+    [Tooltip("Luc Water bi day lui khi trung don cua Player.")]
+    public float receiveKnockbackForce = 4f;
+    public int CurrentAttackDamage { get; set; }
+    // Vi tri nguoi danh trong lan trung don gan nhat, EnemyTakeHit dung de day lui.
+    public Vector2 LastHitSource { get; private set; }
 
     [Header("Facing")]
     [Tooltip("Sprite goc (flipX = false) quay mat sang phai?")]
@@ -32,6 +45,8 @@ public class EnemyController : MonoBehaviour
 
     [Header("Boolean")]
     public bool attackPlayer = false;
+    // Player dang dung trong trigger Attack (Attack.cs gan), null neu khong co.
+    public PlayerController player;
     public bool isGrounded = true;
     public bool IsBusy { get; set; }
     public bool IsDead { get; set; }
@@ -93,11 +108,11 @@ public class EnemyController : MonoBehaviour
         enemyPatrol = new EnemyPatrol(this);
         enemyChase = new EnemyChase(this, 3, () => moveSpeed);
         enemySurf = new EnemyChase(this, 4, () => surfSpeed);
-        enemyAttack1 = new EnemyOneShot(this, 1);
-        enemyAttack2 = new EnemyOneShot(this, 5);
-        enemyAttack3 = new EnemyOneShot(this, 6);
-        enemySuperAttack = new EnemyOneShot(this, 7);
-        enemyAirAttack = new EnemyOneShot(this, 8);
+        enemyAttack1 = new EnemyOneShot(this, 1, () => attack1Damage);
+        enemyAttack2 = new EnemyOneShot(this, 5, () => attack2Damage);
+        enemyAttack3 = new EnemyOneShot(this, 6, () => attack3Damage);
+        enemySuperAttack = new EnemyOneShot(this, 7, () => superAttackDamage);
+        enemyAirAttack = new EnemyOneShot(this, 8, () => airAttackDamage);
         enemyJump = new EnemyJump(this);
         enemyTumble = new EnemyTumble(this);
         enemyDefend = new EnemyDefend(this);
@@ -145,11 +160,18 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    // Goi tu HitBox cua Player.
     public void ReceiveHit(int damage)
+    {
+        ReceiveHit(damage, transform.position);
+    }
+
+    // Goi tu HitBox cua Player. sourcePos la vi tri nguoi danh, dung de day lui.
+    public void ReceiveHit(int damage, Vector2 sourcePos)
     {
         if (IsDead || IsDefending)
             return;
+
+        LastHitSource = sourcePos;
 
         if (health != null)
         {
@@ -174,6 +196,15 @@ public class EnemyController : MonoBehaviour
         ChangeState(isGrounded ? (IEnemyStatePattern)enemyIdle : enemyJump);
     }
 
+    // Animation event o frame ra don cua cac clip tan cong.
+    public void DealDamage()
+    {
+        if (IsDead || player == null)
+            return;
+
+        player.ReceiveHit(CurrentAttackDamage, transform.position, knockbackForce);
+    }
+
     // Animation event giua clip Heal.
     public void ApplyHeal()
     {
@@ -186,8 +217,10 @@ public class EnemyController : MonoBehaviour
     public void SetHorizontalVelocity(float vx)
     {
         if (rb != null)
-            rb.linearVelocity = 
+        {
+            rb.linearVelocity =
             new Vector2(vx, rb.linearVelocity.y);
+        }
     }
 
     public void FaceTarget()

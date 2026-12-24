@@ -19,6 +19,7 @@ public class Attack : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             owner.attackPlayer = true;
+            owner.player = other.GetComponentInParent<PlayerController>();
         }
     }
 
@@ -27,6 +28,7 @@ public class Attack : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             owner.attackPlayer = false;
-        }    
+            owner.player = null;
+        }
     }
 }

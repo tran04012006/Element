@@ -37,7 +37,7 @@ public class HitBox : MonoBehaviour
         {
             EnemyController enemyController = other.GetComponent<EnemyController>();
             if (enemyController != null)
-                enemyController.ReceiveHit(damage);
+                enemyController.ReceiveHit(damage, owner != null ? (Vector2)owner.transform.position : (Vector2)transform.position);
         }
     }
 }

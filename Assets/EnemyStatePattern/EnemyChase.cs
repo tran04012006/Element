@@ -42,6 +42,8 @@ public class EnemyChase : IEnemyStatePattern
         }
 
         _enemyController.FaceDirection(dx);
+        //Mathf.Sign(dx) lay dau cua dx, neu + thi sang phai
+        /// neu - thi sang trai
         _enemyController.SetHorizontalVelocity(Mathf.Sign(dx) * _speed());
     }
 

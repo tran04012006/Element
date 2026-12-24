@@ -1,11 +1,12 @@
 using UnityEngine;
 
-public class EnemyHealth : MonoBehaviour
+public class EnemyHealth : MonoBehaviour, IHealth
 {
     public int maxHealth = 100;
     [SerializeField] private int current;
 
     public int Current => current;
+    public int Max => maxHealth;
     public float Percent => maxHealth > 0 ? (float)current / maxHealth : 0f;
     public bool IsDead => current <= 0;
 

@@ -24,14 +24,17 @@ public static class WaterAnimatorSetup
         public bool loop;
         public bool recover;   // them event Recover o cuoi clip
         public bool applyHeal; // them event ApplyHeal o giua clip
+        // Thoi diem trung don theo ti le do dai clip (0.5 = giua clip). -1 = khong gay sat thuong.
+        public float dealDamageAt;
 
-        public ClipEntry(string path, int status, bool loop, bool recover, bool applyHeal = false)
+        public ClipEntry(string path, int status, bool loop, bool recover, bool applyHeal = false, float dealDamageAt = -1f)
         {
             this.path = Root + path;
             this.status = status;
             this.loop = loop;
             this.recover = recover;
             this.applyHeal = applyHeal;
+            this.dealDamageAt = dealDamageAt;
         }
     }
 
@@ -39,14 +42,14 @@ public static class WaterAnimatorSetup
     private static readonly ClipEntry[] Clips =
     {
         new ClipEntry("01_idle/Water_Idle.anim",          0,  loop: true,  recover: false),
-        new ClipEntry("01_idle/Water_atk1.anim",          1,  loop: false, recover: true),
+        new ClipEntry("01_idle/Water_atk1.anim",          1,  loop: false, recover: true, dealDamageAt: 0.5f),
         new ClipEntry("13_take_hit/Water_takeHit.anim",   2,  loop: false, recover: true),
         new ClipEntry("02_walk/Water_Walk.anim",          3,  loop: true,  recover: false),
         new ClipEntry("02_walk/Water_surf.anim",          4,  loop: true,  recover: false),
-        new ClipEntry("02_walk/Water_atk2.anim",          5,  loop: false, recover: true),
-        new ClipEntry("02_walk/Water_atk3.anim",          6,  loop: false, recover: true),
-        new ClipEntry("02_walk/Water_SuperAttack.anim",   7,  loop: false, recover: true),
-        new ClipEntry("02_walk/AirAttack.anim",           8,  loop: false, recover: true),
+        new ClipEntry("02_walk/Water_atk2.anim",          5,  loop: false, recover: true, dealDamageAt: 0.5f),
+        new ClipEntry("02_walk/Water_atk3.anim",          6,  loop: false, recover: true, dealDamageAt: 0.6f),
+        new ClipEntry("02_walk/Water_SuperAttack.anim",   7,  loop: false, recover: true, dealDamageAt: 0.6f),
+        new ClipEntry("02_walk/AirAttack.anim",           8,  loop: false, recover: true, dealDamageAt: 0.5f),
         new ClipEntry("02_walk/Water_JumpUp.anim",        9,  loop: false, recover: false),
         new ClipEntry("02_walk/Water_JumpDown.anim",      10, loop: false, recover: false),
         new ClipEntry("02_walk/Water_Tumble.anim",        11, loop: false, recover: true),
@@ -147,6 +150,10 @@ public static class WaterAnimatorSetup
 
         if (entry.applyHeal)
             events.Add(new AnimationEvent { functionName = "ApplyHeal", time = clip.length * 0.5f });
+
+        // Chi them khi clip chua co DealDamage, de giu vi tri da keo tay trong Animation window.
+        if (entry.dealDamageAt >= 0f && events.All(e => e.functionName != "DealDamage"))
+            events.Add(new AnimationEvent { functionName = "DealDamage", time = clip.length * entry.dealDamageAt });
 
         AnimationUtility.SetAnimationEvents(clip, events.OrderBy(e => e.time).ToArray());
         EditorUtility.SetDirty(clip);
