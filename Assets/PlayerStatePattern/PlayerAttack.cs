@@ -31,6 +31,11 @@ public class PlayerAttack : IPlayerStatePattern
         {
             _animator.SetInteger("Status", 6);
         }
+
+        if (_playerController.currentAttackType == PlayerController.AttackType.SpecialAttack)
+        {
+            _animator.SetInteger("Status", 10);
+        }
     }
 
     public void Update()

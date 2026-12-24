@@ -10,6 +10,13 @@ public class PlayerController : MonoBehaviour
     public float moveY;
     public float moveSpeed = 5f;
     public float jumpForce = 10f;
+    public float rollSpeed = 8f;
+    public float meditateDelay = 5f; // dung yen bao nhieu giay thi chuyen sang thien
+
+    [Header("Combat")]
+    public PlayerHealth health;
+    [Tooltip("Luc Monk bi day lui khi do don thanh cong.")]
+    public float blockKnockbackForce = 2f;
     private bool isMoving;
     private Vector2 direction;
     
@@ -20,7 +27,11 @@ public class PlayerController : MonoBehaviour
     public PlayerJump playerJump;
     public PlayerAttack playerAttack;
     public PlayerTakeHit playerTakeHit;
-    
+    public PlayerRoll playerRoll;
+    public PlayerDefend playerDefend;
+    public PlayerMeditate playerMeditate;
+    public PlayerDeath playerDeath;
+
     [Header("Control")]
     public KeyCode leftKey = KeyCode.A;
     public KeyCode rightKey = KeyCode.D;
@@ -30,6 +41,9 @@ public class PlayerController : MonoBehaviour
     public KeyCode atk2Key = KeyCode.K;
     public KeyCode atk3Key = KeyCode.L;
     public KeyCode airAttackKey = KeyCode.O;
+    public KeyCode specialAttackKey = KeyCode.U;
+    public KeyCode rollKey = KeyCode.LeftShift;
+    public KeyCode defendKey = KeyCode.S;
 
     [Header("Component")]
     public Animator _animator;
@@ -45,6 +59,7 @@ public class PlayerController : MonoBehaviour
         Attack3,
         AirAttack,
         NoAttack,
+        SpecialAttack, // de sau NoAttack de khong lam lech gia tri da luu trong scene
     }
     public AttackType currentAttackType;
     
@@ -52,6 +67,7 @@ public class PlayerController : MonoBehaviour
     public bool isGround = true;
     public bool isJumping = false;
     public bool recover = false;
+    public bool isDead = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
@@ -65,20 +81,46 @@ public class PlayerController : MonoBehaviour
         playerJump = new PlayerJump(this);
         playerAttack = new PlayerAttack(this);
         playerTakeHit = new PlayerTakeHit(this);
+        playerRoll = new PlayerRoll(this);
+        playerDefend = new PlayerDefend(this);
+        playerMeditate = new PlayerMeditate(this);
+        playerDeath = new PlayerDeath(this);
         ChangeState(playerIdle);
         currentAttackType = AttackType.NoAttack;
         //attack
         hitBox = GetComponentInChildren<HitBox>();
+        health = GetComponent<PlayerHealth>();
+        if (health == null)
+        {
+            Debug.LogWarning("PlayerController: thieu PlayerHealth, tu them vao.", this);
+            health = gameObject.AddComponent<PlayerHealth>();
+        }
     }
     public void FixedUpdate()
     {
-        if (Input.GetKey(leftKey) || Input.GetKey(rightKey))
+        if (currentState == playerRoll)
+        {
+            rigidbody2D.linearVelocity = 
+            new Vector2(playerRoll.RollDirection 
+            * rollSpeed, rigidbody2D.linearVelocity.y);
+            return;
+        }
+
+        if (!CanControl())
+            return;
+
+        if (Input.GetKey(leftKey) 
+        || Input.GetKey(rightKey))
             rigidbody2D.linearVelocity = new Vector2(moveX * moveSpeed, rigidbody2D.linearVelocity.y);
     }
     // Update is called once per frame
     void Update()
     {
-        Direction();
+        if (isDead)
+            return;
+
+        if (CanControl())
+            Direction();
         Movement();
         Attack();
         if (moveX == 0)
@@ -182,16 +224,99 @@ public class PlayerController : MonoBehaviour
         {
             currentAttackType = AttackType.AirAttack;
         }
-        
+
+        if (Input.GetKeyDown(specialAttackKey))
+        {
+            currentAttackType = AttackType.SpecialAttack;
+        }
+
         //Debug.Log("currentAttackType: " + currentAttackType);
     }
 
     public void Recover()
     {
+        if (isDead)
+            return;
+
         Debug.Log("chay recover");
         currentAttackType = AttackType.NoAttack;
         //isTakingHit = false;
+        DisableHitBox(); // phong khi clip bi ngat truoc event DisableHitBox
         ChangeState(playerIdle);
+    }
+
+    // Khong cho di chuyen / nhay / 
+    // quay mat khi dang lan, do don 
+    // hoac da chet.
+    private bool CanControl()
+    {
+        return !isDead && currentState != 
+        playerRoll && currentState != 
+        playerDefend
+               && currentState != playerTakeHit;
+    }
+
+    // Goi tu EnemyController.DealDamage. sourcePos la vi tri ke danh.
+    public void ReceiveHit(int damage, Vector2 sourcePos, float knockbackForce)
+    {
+        //nếu đã chết thì bỏ qua
+        if (isDead)
+            return;
+
+        // đang lăn thì ko có sát thương
+        if (currentState == playerRoll)
+            return;
+
+        // dang do va nhin ve phia ke danh: chan hoan toan
+        bool facingSource = isRight == (sourcePos.x > transform.position.x);
+        //đang defend và nhìn về phía enemy
+        if (currentState == playerDefend && facingSource)
+        {
+            CombatUtils.Knockback(rigidbody2D, sourcePos, blockKnockbackForce, 0f);
+            return;
+        }
+
+        health.TakeDamage(damage);
+        if (health.IsDead)
+        {
+            Die();
+            return;
+        }
+
+        ChangeState(playerTakeHit);
+        CombatUtils.Knockback(rigidbody2D, sourcePos, knockbackForce);
+    }
+
+    // Lan va do don chi dung duoc khi dang dung tren dat (goi tu PlayerIdle va PlayerRun).
+    public bool TryGroundAction()
+    {
+        if (!isGround)
+            return false;
+
+        if (Input.GetKeyDown(rollKey))
+        {
+            ChangeState(playerRoll);
+            return true;
+        }
+
+        if (Input.GetKey(defendKey))
+        {
+            ChangeState(playerDefend);
+            return true;
+        }
+
+        return false;
+    }
+
+    // Goi khi mau ve 0 (chua co he thong mau cho player).
+    public void Die()
+    {
+        if (isDead)
+            return;
+
+        isDead = true;
+        currentAttackType = AttackType.NoAttack;
+        ChangeState(playerDeath);
     }
 
     public void EnableHitBox()

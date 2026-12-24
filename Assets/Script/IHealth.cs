@@ -1,0 +1,8 @@
+// Mau dung chung cho Player va Enemy, de WorldHealthBar doc duoc ca hai.
+public interface IHealth
+{
+    int Current { get; }
+    int Max { get; }
+    float Percent { get; }
+    bool IsDead { get; }
+}

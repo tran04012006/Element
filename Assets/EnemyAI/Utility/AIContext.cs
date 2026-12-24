@@ -31,6 +31,9 @@ public class AIContext
         float maxDistance = sensor != null ? Mathf.Max(0.01f, sensor.distance) : 10f;
 
         target = sensor != null ? sensor.Target : null;
+        // player da chet thi coi nhu khong thay, de Water quay ve Patrol
+        if (target != null && GetPlayer(target) is PlayerController player && player.isDead)
+            target = null;
         canSeeTarget = target != null;
 
         if (canSeeTarget)
@@ -58,12 +61,17 @@ public class AIContext
         if (target == null)
             return false;
 
-        if (target != cachedTarget)
-        {
-            cachedTarget = target;
-            cachedPlayer = target.GetComponentInParent<PlayerController>();
-        }
+        PlayerController player = GetPlayer(target);
+        return player != null && player.currentAttackType != PlayerController.AttackType.NoAttack;
+    }
 
-        return cachedPlayer != null && cachedPlayer.currentAttackType != PlayerController.AttackType.NoAttack;
+    private PlayerController GetPlayer(Transform t)
+    {
+        if (t != cachedTarget)
+        {
+            cachedTarget = t;
+            cachedPlayer = t.GetComponentInParent<PlayerController>();
+        }
+        return cachedPlayer;
     }
 }

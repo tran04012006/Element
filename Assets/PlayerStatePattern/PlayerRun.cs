@@ -24,6 +24,9 @@ public class PlayerRun : IPlayerStatePattern
 
     public void Update()
     {
+        if (_playerController.TryGroundAction())
+            return;
+
         if (_playerController.moveX == 0)
         {
             _playerController.ChangeState(_playerController.playerIdle);

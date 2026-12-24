@@ -28,8 +28,18 @@ public class PlayerJump : IPlayerStatePattern
         if (_playerController.isJumping == false)
         {
             _playerController.ChangeState(_playerController.playerIdle);
+            return;
         }
 
+        // danh tren khong
+        if (_playerController.currentAttackType == PlayerController.AttackType.AirAttack)
+        {
+            _playerController.ChangeState(_playerController.playerAttack);
+            return;
+        }
+
+        // dang roi xuong thi doi sang clip Monk_down (Status 8)
+        _animator.SetInteger("Status", _rigidbody2D.linearVelocity.y < -0.1f ? 8 : 2);
     }
 
     public void Exit()
