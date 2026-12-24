@@ -1,50 +1,121 @@
-using System;
 using UnityEngine;
 
+// Thuc thi hanh dong cua enemy. Viec CHON hanh dong do UtilityBrain lam;
+// controller chi xu ly cac su kien bat buoc: bi danh (ReceiveHit), 
+// het mau (Death) va Recover tu animation event.
 public class EnemyController : MonoBehaviour
 {
     [Header("Component")]
     public Animator _animator;
-    private Attack attack;
+    public Rigidbody2D rb;
+    public SpriteRenderer spriteRenderer;
+    public EnemyHealth health;
+    public EnemySensor sensor;
+    [Tooltip("Object con chua trigger Attack, duoc lat theo huong mat.")]
+    public Transform attackRange;
+
+    [Header("Movement")]
+    public float moveSpeed = 2f;
+    public float surfSpeed = 5f;
+    public float jumpForce = 8f;
+    public float tumbleForce = 6f;
+    [Tooltip("So giay di mot huong truoc khi quay dau khi Patrol.")]
+    public float patrolSwitchTime = 2f;
+
+    [Header("Combat")]
+    public int healAmount = 20;
+    public float defendDuration = 0.6f;
+
+    [Header("Facing")]
+    [Tooltip("Sprite goc (flipX = false) quay mat sang phai?")]
+    public bool spriteFacesRight = true;
 
     [Header("Boolean")]
     public bool attackPlayer = false;
+    public bool isGrounded = true;
+    public bool IsBusy { get; set; }
+    public bool IsDead { get; set; }
+    public bool IsDefending { get; set; }
+    public bool IsFacingRight { get; private set; }
 
-    [Header("PlayerState")]
+    [Header("EnemyState")]
     private IEnemyStatePattern currentState;
+    public IEnemyStatePattern CurrentState => currentState;
     public EnemyIdle enemyIdle;
-    public EnemyAttack enemyAttack;
+    public EnemyPatrol enemyPatrol;
+    public EnemyChase enemyChase;
+    public EnemyChase enemySurf;
+    public EnemyOneShot enemyAttack1;
+    public EnemyOneShot enemyAttack2;
+    public EnemyOneShot enemyAttack3;
+    public EnemyOneShot enemySuperAttack;
+    public EnemyOneShot enemyAirAttack;
+    public EnemyJump enemyJump;
+    public EnemyTumble enemyTumble;
+    public EnemyDefend enemyDefend;
+    public EnemyHeal enemyHeal;
     public EnemyTakeHit enemyTakeHit;
-    [Header("AI")]
-    public EnemySensor sensor;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        sensor = GetComponent<EnemySensor>();
-    }
+    public EnemyDeath enemyDeath;
+
+    // Gia tri ban dau cua collider Attack, de lat doi xung theo huong mat.
+    private bool initialFacingRight;
+    private Vector3 initialAttackPos;
+    private Vector3 initialAttackScale;
 
     private void Awake()
     {
         _animator = GetComponent<Animator>();
-        attack = GetComponent<Attack>();
+        rb = GetComponent<Rigidbody2D>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        health = GetComponent<EnemyHealth>();
+        sensor = GetComponent<EnemySensor>();
+        if (attackRange == null)
+        {
+            Attack attack = GetComponentInChildren<Attack>();
+            if (attack != null)
+                attackRange = attack.transform;
+        }
+
+        if (rb == null)
+            Debug.LogWarning("EnemyController: can them Rigidbody2D de enemy di chuyen va nhay.", this);
+
+        initialFacingRight = spriteRenderer != null && (spriteFacesRight != spriteRenderer.flipX);
+        IsFacingRight = initialFacingRight;
+        if (attackRange != null)
+        {
+            initialAttackPos = attackRange.localPosition;
+            initialAttackScale = attackRange.localScale;
+        }
+        if (sensor != null)
+            sensor.facingRight = IsFacingRight;
 
         enemyIdle = new EnemyIdle(this);
-        enemyAttack = new EnemyAttack(this);
+        enemyPatrol = new EnemyPatrol(this);
+        enemyChase = new EnemyChase(this, 3, () => moveSpeed);
+        enemySurf = new EnemyChase(this, 4, () => surfSpeed);
+        enemyAttack1 = new EnemyOneShot(this, 1);
+        enemyAttack2 = new EnemyOneShot(this, 5);
+        enemyAttack3 = new EnemyOneShot(this, 6);
+        enemySuperAttack = new EnemyOneShot(this, 7);
+        enemyAirAttack = new EnemyOneShot(this, 8);
+        enemyJump = new EnemyJump(this);
+        enemyTumble = new EnemyTumble(this);
+        enemyDefend = new EnemyDefend(this);
+        enemyHeal = new EnemyHeal(this);
         enemyTakeHit = new EnemyTakeHit(this);
+        enemyDeath = new EnemyDeath(this);
 
         ChangeState(enemyIdle);
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
         currentState?.Update();
     }
 
     public void ChangeState(IEnemyStatePattern newState)
     {
-        Debug.Log("doi sang trang thai " + newState);
-        if (currentState == newState)
+        if (newState == null || currentState == newState)
             return;
 
         currentState?.Exit();
@@ -53,10 +124,107 @@ public class EnemyController : MonoBehaviour
         currentState.Enter();
     }
 
+    public IEnemyStatePattern GetState(EnemyActionType type)
+    {
+        switch (type)
+        {
+            case EnemyActionType.Idle: return enemyIdle;
+            case EnemyActionType.Patrol: return enemyPatrol;
+            case EnemyActionType.Chase: return enemyChase;
+            case EnemyActionType.Surf: return enemySurf;
+            case EnemyActionType.Attack1: return enemyAttack1;
+            case EnemyActionType.Attack2: return enemyAttack2;
+            case EnemyActionType.Attack3: return enemyAttack3;
+            case EnemyActionType.SuperAttack: return enemySuperAttack;
+            case EnemyActionType.Jump: return enemyJump;
+            case EnemyActionType.AirAttack: return enemyAirAttack;
+            case EnemyActionType.Tumble: return enemyTumble;
+            case EnemyActionType.Defend: return enemyDefend;
+            case EnemyActionType.Heal: return enemyHeal;
+            default: return enemyIdle;
+        }
+    }
+
+    // Goi tu HitBox cua Player.
+    public void ReceiveHit(int damage)
+    {
+        if (IsDead || IsDefending)
+            return;
+
+        if (health != null)
+        {
+            health.TakeDamage(damage);
+            if (health.IsDead)
+            {
+                ChangeState(enemyDeath);
+                return;
+            }
+        }
+
+        ChangeState(enemyTakeHit);
+    }
+
+    // Animation event o cuoi cac clip one-shot: tra quyen quyet dinh ve UtilityBrain.
     public void Recover()
     {
-        Debug.Log("chay recover");
-        //isTakingHit = false;
-        ChangeState(enemyIdle);
+        if (IsDead)
+            return;
+
+        IsBusy = false;
+        ChangeState(isGrounded ? (IEnemyStatePattern)enemyIdle : enemyJump);
+    }
+
+    // Animation event giua clip Heal.
+    public void ApplyHeal()
+    {
+        if (health != null && !IsDead)
+            health.Heal(healAmount);
+    }
+
+    public Transform Target => sensor != null ? sensor.Target : null;
+
+    public void SetHorizontalVelocity(float vx)
+    {
+        if (rb != null)
+            rb.linearVelocity = 
+            new Vector2(vx, rb.linearVelocity.y);
+    }
+
+    public void FaceTarget()
+    {
+        Transform target = Target;
+        if (target != null)
+            FaceDirection(target.position.x - transform.position.x);
+    }
+
+    public void FaceDirection(float dirX)
+    {
+        if (Mathf.Approximately(dirX, 0f))
+            return;
+
+        IsFacingRight = dirX > 0f;
+        if (spriteRenderer != null)
+            spriteRenderer.flipX = spriteFacesRight ? !IsFacingRight : IsFacingRight;
+        if (sensor != null)
+            sensor.facingRight = IsFacingRight;
+
+        if (attackRange != null)
+        {
+            float sign = IsFacingRight == initialFacingRight ? 1f : -1f;
+            attackRange.localPosition = new Vector3(initialAttackPos.x * sign, initialAttackPos.y, initialAttackPos.z);
+            attackRange.localScale = new Vector3(initialAttackScale.x * sign, initialAttackScale.y, initialAttackScale.z);
+        }
+    }
+
+    private void OnCollisionEnter2D(Collision2D other)
+    {
+        if (other.gameObject.CompareTag("isGround"))
+            isGrounded = true;
+    }
+
+    private void OnCollisionExit2D(Collision2D other)
+    {
+        if (other.gameObject.CompareTag("isGround"))
+            isGrounded = false;
     }
 }

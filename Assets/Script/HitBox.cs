@@ -4,6 +4,7 @@ using UnityEngine;
 public class HitBox : MonoBehaviour
 {
     public BoxCollider2D _boxCollider2D;
+    public int damage = 10;
 
     private PlayerController owner;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -35,7 +36,8 @@ public class HitBox : MonoBehaviour
         if (other.CompareTag("Enemy"))
         {
             EnemyController enemyController = other.GetComponent<EnemyController>();
-            enemyController.ChangeState(enemyController.enemyTakeHit);
+            if (enemyController != null)
+                enemyController.ReceiveHit(damage);
         }
     }
 }

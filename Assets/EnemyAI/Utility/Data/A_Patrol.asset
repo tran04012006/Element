@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3001b4d13fbde7343968da1a8315239b, type: 3}
+  m_Name: A_Patrol
+  m_EditorClassIdentifier: Assembly-CSharp::UtilityAction
+  actionType: 1
+  weight: 0.3
+  cooldown: 0
+  usableInAir: 0
+  considerations:
+  - {fileID: 11400000, guid: ce68211e320bf0145954a5690b970b3c, type: 2}
+  - {fileID: 11400000, guid: 1bcf5a6da51041b41b7dbbee89c338e2, type: 2}
