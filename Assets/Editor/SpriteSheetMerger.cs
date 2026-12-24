@@ -37,6 +37,21 @@ public static class SpriteSheetMerger
             Path.GetDirectoryName(paths[0]).Replace('\\', '/') + "/sheet.png");
         File.WriteAllBytes(output, sheet.EncodeToPNG());
         AssetDatabase.ImportAsset(output);
+
+        // Cai dat cho pixel art: khong loc, khong nen, khong bi thu nho
+        var importer = (TextureImporter)AssetImporter.GetAtPath(output);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Multiple;
+        importer.spritePixelsPerUnit = 16;
+        importer.filterMode = FilterMode.Point;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.mipmapEnabled = false;
+        importer.maxTextureSize = 8192;
+        importer.SaveAndReimport();
+
+        if (sheet.width > 8192)
+            Debug.LogWarning("Sheet rong hon 8192px, Unity se thu nho anh. Nen chia thanh nhieu hang.");
+
         Debug.Log($"Da tao {output}: {frames.Length} cot, 1 hang");
     }
 }
