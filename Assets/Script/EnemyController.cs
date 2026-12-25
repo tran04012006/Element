@@ -31,11 +31,16 @@ public class EnemyController : MonoBehaviour
     public int attack3Damage = 20;
     public int superAttackDamage = 35;
     public int airAttackDamage = 15;
-    [Tooltip("Luc day lui Player khi trung don cua Water.")]
-    public float knockbackForce = 5f;
+    [Header("Knockback (luc day lui Player cua tung don)")]
+    public KnockbackData attack1Knockback = new KnockbackData(5f, 2f);
+    public KnockbackData attack2Knockback = new KnockbackData(6f, 2f);
+    public KnockbackData attack3Knockback = new KnockbackData(8f, 3f);
+    public KnockbackData superAttackKnockback = new KnockbackData(12f, 6f);
+    public KnockbackData airAttackKnockback = new KnockbackData(6f, 4f);
     [Tooltip("Luc Water bi day lui khi trung don cua Player.")]
     public float receiveKnockbackForce = 4f;
     public int CurrentAttackDamage { get; set; }
+    public KnockbackData CurrentAttackKnockback { get; set; }
     // Vi tri nguoi danh trong lan trung don gan nhat, EnemyTakeHit dung de day lui.
     public Vector2 LastHitSource { get; private set; }
 
@@ -108,11 +113,11 @@ public class EnemyController : MonoBehaviour
         enemyPatrol = new EnemyPatrol(this);
         enemyChase = new EnemyChase(this, 3, () => moveSpeed);
         enemySurf = new EnemyChase(this, 4, () => surfSpeed);
-        enemyAttack1 = new EnemyOneShot(this, 1, () => attack1Damage);
-        enemyAttack2 = new EnemyOneShot(this, 5, () => attack2Damage);
-        enemyAttack3 = new EnemyOneShot(this, 6, () => attack3Damage);
-        enemySuperAttack = new EnemyOneShot(this, 7, () => superAttackDamage);
-        enemyAirAttack = new EnemyOneShot(this, 8, () => airAttackDamage);
+        enemyAttack1 = new EnemyOneShot(this, 1, () => attack1Damage, () => attack1Knockback);
+        enemyAttack2 = new EnemyOneShot(this, 5, () => attack2Damage, () => attack2Knockback);
+        enemyAttack3 = new EnemyOneShot(this, 6, () => attack3Damage, () => attack3Knockback);
+        enemySuperAttack = new EnemyOneShot(this, 7, () => superAttackDamage, () => superAttackKnockback);
+        enemyAirAttack = new EnemyOneShot(this, 8, () => airAttackDamage, () => airAttackKnockback);
         enemyJump = new EnemyJump(this);
         enemyTumble = new EnemyTumble(this);
         enemyDefend = new EnemyDefend(this);
@@ -202,7 +207,8 @@ public class EnemyController : MonoBehaviour
         if (IsDead || player == null)
             return;
 
-        player.ReceiveHit(CurrentAttackDamage, transform.position, knockbackForce);
+        float facingDirX = IsFacingRight ? 1f : -1f;
+        player.ReceiveHit(CurrentAttackDamage, transform.position, CurrentAttackKnockback, facingDirX);
     }
 
     // Animation event giua clip Heal.

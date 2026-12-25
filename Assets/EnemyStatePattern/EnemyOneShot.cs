@@ -8,20 +8,23 @@ public class EnemyOneShot : IEnemyStatePattern
     private Animator _animator;
     private int _status;
     private System.Func<int> _damage;
+    private System.Func<KnockbackData> _knockback;
 
     //constructor
-    public EnemyOneShot(EnemyController _enemyController, int status, System.Func<int> damage)
+    public EnemyOneShot(EnemyController _enemyController, int status, System.Func<int> damage, System.Func<KnockbackData> knockback)
     {
         this._enemyController = _enemyController;
         _animator = _enemyController._animator;
         _status = status;
         _damage = damage;
+        _knockback = knockback;
     }
 
     public void Enter()
     {
         _enemyController.IsBusy = true;
         _enemyController.CurrentAttackDamage = _damage(); // DealDamage doc gia tri nay
+        _enemyController.CurrentAttackKnockback = _knockback();
         _enemyController.FaceTarget();
         if (_enemyController.isGrounded)
             _enemyController.SetHorizontalVelocity(0f);

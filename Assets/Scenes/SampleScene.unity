@@ -315,7 +315,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: 0.041142464}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.15}
@@ -325,7 +325,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.875, y: 2.4375}
+  m_Size: {x: 1.875, y: 2.355215}
   m_EdgeRadius: 0
 --- !u!50 &542699354
 Rigidbody2D:
@@ -459,7 +459,21 @@ MonoBehaviour:
   attack3Damage: 20
   superAttackDamage: 35
   airAttackDamage: 15
-  knockbackForce: 5
+  attack1Knockback:
+    force: 5
+    upForce: 4
+  attack2Knockback:
+    force: 7
+    upForce: 4
+  attack3Knockback:
+    force: 8
+    upForce: 3
+  superAttackKnockback:
+    force: 12
+    upForce: 6
+  airAttackKnockback:
+    force: 6
+    upForce: 4
   receiveKnockbackForce: 4
   spriteFacesRight: 1
   attackPlayer: 0
@@ -915,7 +929,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -4753702385071775785, guid: 6117f3a37bf944e418ad1f2385bd943d, type: 3}
+  m_Sprite: {fileID: 6530179738444782934, guid: a4f77c26276a6594c9d936fa0f5f1599, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

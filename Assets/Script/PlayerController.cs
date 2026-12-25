@@ -257,7 +257,7 @@ public class PlayerController : MonoBehaviour
     }
 
     // Goi tu EnemyController.DealDamage. sourcePos la vi tri ke danh.
-    public void ReceiveHit(int damage, Vector2 sourcePos, float knockbackForce)
+    public void ReceiveHit(int damage, Vector2 sourcePos, KnockbackData knockback, float facingDirX)
     {
         //nếu đã chết thì bỏ qua
         if (isDead)
@@ -272,7 +272,7 @@ public class PlayerController : MonoBehaviour
         //đang defend và nhìn về phía enemy
         if (currentState == playerDefend && facingSource)
         {
-            CombatUtils.Knockback(rigidbody2D, sourcePos, blockKnockbackForce, 0f);
+            CombatUtils.Knockback(rigidbody2D, sourcePos, blockKnockbackForce, 0f, facingDirX);
             return;
         }
 
@@ -284,7 +284,7 @@ public class PlayerController : MonoBehaviour
         }
 
         ChangeState(playerTakeHit);
-        CombatUtils.Knockback(rigidbody2D, sourcePos, knockbackForce);
+        CombatUtils.Knockback(rigidbody2D, sourcePos, knockback.force, knockback.upForce, facingDirX);
     }
 
     // Lan va do don chi dung duoc khi dang dung tren dat (goi tu PlayerIdle va PlayerRun).
