@@ -16,7 +16,6 @@ public class PlayerTakeHit : IPlayerStatePattern
     {
         // bi danh trung thi ngat don dang danh
         _playerController.currentAttackType = PlayerController.AttackType.NoAttack;
-        _playerController.DisableHitBox();
         _animator.SetInteger("Status", 7);
     }
 

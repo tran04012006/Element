@@ -19,7 +19,6 @@ public class PlayerDeath : IPlayerStatePattern
     {
         _animator.SetInteger("Status", 13);
         _rigidbody2D.linearVelocity = new Vector2(0f, _rigidbody2D.linearVelocity.y);
-        _playerController.DisableHitBox();
     }
 
     public void Update()

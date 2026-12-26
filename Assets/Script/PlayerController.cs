@@ -4,6 +4,31 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
+    /*
+     * ================= HƯỚNG DẪN ĐIỀU KHIỂN =================
+     *
+     *  DI CHUYỂN
+     *    A / D               Chạy sang trái / phải
+     *    W                   Nhảy
+     *    LeftShift           Lăn, né được mọi đòn (chỉ khi đứng trên đất)
+     *
+     *  TẤN CÔNG
+     *    J / K / L           Đòn đánh 1 / 2 / 3
+     *    O                   Đánh trên không (bấm khi đang nhảy)
+     *    U                   Chiêu đặc biệt
+     *
+     *  PHÒNG THỦ
+     *    S (giữ)             Đỡ đòn, phải quay mặt về phía địch
+     *                        (chỉ khi đứng trên đất)
+     *
+     *  TỰ ĐỘNG
+     *    Đứng yên một lúc    Ngồi thiền, bấm phím bất kỳ để thoát
+     *
+     *  Đổi phím: mục "Control" trong Inspector.
+     *  Đổi tốc độ, thời gian chờ thiền: mục "Movement".
+     *  Giá trị trong Inspector được ưu tiên hơn giá trị trong code.
+     * ========================================================
+     */
     [Header("Movement")]
     public bool isRight;
     public float moveX;
@@ -27,6 +52,7 @@ public class PlayerController : MonoBehaviour
     public PlayerJump playerJump;
     public PlayerAttack playerAttack;
     public PlayerTakeHit playerTakeHit;
+    public PlayerTakeHitRecover playerTakeHitRecover;
     public PlayerRoll playerRoll;
     public PlayerDefend playerDefend;
     public PlayerMeditate playerMeditate;
@@ -51,7 +77,9 @@ public class PlayerController : MonoBehaviour
     public Rigidbody2D rigidbody2D;
     
     //attack
-    public HitBox hitBox;
+    [Tooltip("Object con chua trigger tam danh.")]
+    public PlayerAttackRange attackRange;
+    public int attackDamage = 10;
     public enum AttackType
     {
         Attack1,
@@ -81,6 +109,7 @@ public class PlayerController : MonoBehaviour
         playerJump = new PlayerJump(this);
         playerAttack = new PlayerAttack(this);
         playerTakeHit = new PlayerTakeHit(this);
+        playerTakeHitRecover = new PlayerTakeHitRecover(this);
         playerRoll = new PlayerRoll(this);
         playerDefend = new PlayerDefend(this);
         playerMeditate = new PlayerMeditate(this);
@@ -88,7 +117,7 @@ public class PlayerController : MonoBehaviour
         ChangeState(playerIdle);
         currentAttackType = AttackType.NoAttack;
         //attack
-        hitBox = GetComponentInChildren<HitBox>();
+        attackRange = GetComponentInChildren<PlayerAttackRange>();
         health = GetComponent<PlayerHealth>();
         if (health == null)
         {
@@ -168,7 +197,7 @@ public class PlayerController : MonoBehaviour
             Debug.Log("di sang trai");
             isRight = false;
             spriteRenderer.flipX = true;
-            hitBox._boxCollider2D.offset = new Vector2(-1.142364f, -0.1456808f);
+            attackRange.SetOffset(new Vector2(-1.142364f, -0.1456808f));
         }
         
         if (moveX == 1 && Input.GetKey(rightKey))
@@ -176,7 +205,7 @@ public class PlayerController : MonoBehaviour
             //di sang phai
             isRight = true;
             spriteRenderer.flipX = false;
-            hitBox._boxCollider2D.offset = new Vector2(1.142364f, -0.1456808f);
+            attackRange.SetOffset(new Vector2(1.142364f, -0.1456808f));
         }
 
         if (Input.GetKey(upKey))
@@ -241,7 +270,6 @@ public class PlayerController : MonoBehaviour
         Debug.Log("chay recover");
         currentAttackType = AttackType.NoAttack;
         //isTakingHit = false;
-        DisableHitBox(); // phong khi clip bi ngat truoc event DisableHitBox
         ChangeState(playerIdle);
     }
 
@@ -253,11 +281,13 @@ public class PlayerController : MonoBehaviour
         return !isDead && currentState != 
         playerRoll && currentState != 
         playerDefend
-               && currentState != playerTakeHit;
+               && currentState != playerTakeHit
+               && currentState != playerTakeHitRecover;
     }
 
     // Goi tu EnemyController.DealDamage. sourcePos la vi tri ke danh.
-    public void ReceiveHit(int damage, Vector2 sourcePos, KnockbackData knockback, float facingDirX)
+    // knockdown = true: bi danh nga roi dung day (TakeHitRecover) thay vi TakeHit thuong.
+    public void ReceiveHit(int damage, Vector2 sourcePos, KnockbackData knockback, float facingDirX, bool knockdown = false)
     {
         //nếu đã chết thì bỏ qua
         if (isDead)
@@ -283,7 +313,10 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        ChangeState(playerTakeHit);
+        if (knockdown)
+            ChangeState(playerTakeHitRecover);
+        else
+            ChangeState(playerTakeHit);
         CombatUtils.Knockback(rigidbody2D, sourcePos, knockback.force, knockback.upForce, facingDirX);
     }
 
@@ -319,13 +352,13 @@ public class PlayerController : MonoBehaviour
         ChangeState(playerDeath);
     }
 
-    public void EnableHitBox()
+    // Animation event o frame ra don cua cac clip tan cong.
+    public void DealDamage()
     {
-        hitBox.EnableHitBox();
-    }
+        // don da bi ngat (trung don, chet) thi khong gay sat thuong
+        if (isDead || currentState != playerAttack)
+            return;
 
-    public void DisableHitBox()
-    {
-        hitBox.DisableHitBox();
+        attackRange.DealDamage(attackDamage, transform.position);
     }
 }

@@ -21,29 +21,17 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: 6530179738444782934, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - time: 0.06666667
-      value: {fileID: 613435604629981061, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - time: 0.15
-      value: {fileID: -3656531271222932061, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - time: 0.2
-      value: {fileID: 3930011312167392660, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - time: 0.26666668
-      value: {fileID: -96796154962138083, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - time: 0.33333334
-      value: {fileID: -7054820123952135176, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - time: 0.41666666
-      value: {fileID: 4530623484691778272, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - time: 0.48333332
-      value: {fileID: -5581956015464806101, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - time: 0.55
-      value: {fileID: -2661919970533589962, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - time: 0.6
-      value: {fileID: 3038985000587531000, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - time: 0.68333334
-      value: {fileID: 3216594195550930655, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - time: 0.75
-      value: {fileID: -3701851516310602662, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
+      value: {fileID: 6530179738444782934, guid: 528f7b20bbc4d9d49b127707cd7a9a49, type: 3}
+    - time: 0.1
+      value: {fileID: 613435604629981061, guid: 528f7b20bbc4d9d49b127707cd7a9a49, type: 3}
+    - time: 0.18333334
+      value: {fileID: -3656531271222932061, guid: 528f7b20bbc4d9d49b127707cd7a9a49, type: 3}
+    - time: 0.28333333
+      value: {fileID: 3930011312167392660, guid: 528f7b20bbc4d9d49b127707cd7a9a49, type: 3}
+    - time: 0.36666667
+      value: {fileID: -96796154962138083, guid: 528f7b20bbc4d9d49b127707cd7a9a49, type: 3}
+    - time: 0.46666667
+      value: {fileID: -7054820123952135176, guid: 528f7b20bbc4d9d49b127707cd7a9a49, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -66,24 +54,18 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: 6530179738444782934, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - {fileID: 613435604629981061, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - {fileID: -3656531271222932061, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - {fileID: 3930011312167392660, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - {fileID: -96796154962138083, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - {fileID: -7054820123952135176, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - {fileID: 4530623484691778272, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - {fileID: -5581956015464806101, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - {fileID: -2661919970533589962, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - {fileID: 3038985000587531000, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - {fileID: 3216594195550930655, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
-    - {fileID: -3701851516310602662, guid: 964dd573772de0a47832252efc78a6ba, type: 3}
+    - {fileID: 6530179738444782934, guid: 528f7b20bbc4d9d49b127707cd7a9a49, type: 3}
+    - {fileID: 613435604629981061, guid: 528f7b20bbc4d9d49b127707cd7a9a49, type: 3}
+    - {fileID: -3656531271222932061, guid: 528f7b20bbc4d9d49b127707cd7a9a49, type: 3}
+    - {fileID: 3930011312167392660, guid: 528f7b20bbc4d9d49b127707cd7a9a49, type: 3}
+    - {fileID: -96796154962138083, guid: 528f7b20bbc4d9d49b127707cd7a9a49, type: 3}
+    - {fileID: -7054820123952135176, guid: 528f7b20bbc4d9d49b127707cd7a9a49, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.76666665
+    m_StopTime: 0.48333335
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
@@ -103,22 +85,15 @@ AnimationClip:
   m_HasGenericRootTransform: 0
   m_HasMotionFloatCurves: 0
   m_Events:
-  - time: 0
-    functionName: EnableHitBox
+  - time: 0.18333334
+    functionName: DealDamage
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 0.75
+  - time: 0.46666667
     functionName: Recover
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
-  - time: 0.75
-    functionName: DisableHitBox
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0

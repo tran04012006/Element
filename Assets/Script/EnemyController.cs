@@ -12,7 +12,7 @@ public class EnemyController : MonoBehaviour
     public SpriteRenderer spriteRenderer;
     public EnemyHealth health;
     public EnemySensor sensor;
-    [Tooltip("Object con chua trigger Attack, duoc lat theo huong mat.")]
+    [Tooltip("Vung danh chinh, bao cho AI biet Player trong tam. De trong = vung Attack dau tien.")]
     public Transform attackRange;
 
     [Header("Movement")]
@@ -50,8 +50,6 @@ public class EnemyController : MonoBehaviour
 
     [Header("Boolean")]
     public bool attackPlayer = false;
-    // Player dang dung trong trigger Attack (Attack.cs gan), null neu khong co.
-    public PlayerController player;
     public bool isGrounded = true;
     public bool IsBusy { get; set; }
     public bool IsDead { get; set; }
@@ -77,10 +75,12 @@ public class EnemyController : MonoBehaviour
     public EnemyTakeHit enemyTakeHit;
     public EnemyDeath enemyDeath;
 
-    // Gia tri ban dau cua collider Attack, de lat doi xung theo huong mat.
+    // Gia tri ban dau cua tung vung trong attackRanges, de lat doi xung theo huong mat.
     private bool initialFacingRight;
-    private Vector3 initialAttackPos;
-    private Vector3 initialAttackScale;
+    private Vector3[] initialAttackPos;
+    private Vector3[] initialAttackScale;
+    // Cac vung danh theo thu tu trong Hierarchy: 0 = Attack (ngan), 1 = AttackLong (dai).
+    private Attack[] attackRanges;
 
     private void Awake()
     {
@@ -89,22 +89,22 @@ public class EnemyController : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
         health = GetComponent<EnemyHealth>();
         sensor = GetComponent<EnemySensor>();
-        if (attackRange == null)
-        {
-            Attack attack = GetComponentInChildren<Attack>();
-            if (attack != null)
-                attackRange = attack.transform;
-        }
+        //lay tat ca component co scrip Attack
+        attackRanges = GetComponentsInChildren<Attack>();
+        if (attackRange == null && attackRanges.Length > 0)
+            attackRange = attackRanges[0].transform;
 
         if (rb == null)
             Debug.LogWarning("EnemyController: can them Rigidbody2D de enemy di chuyen va nhay.", this);
 
         initialFacingRight = spriteRenderer != null && (spriteFacesRight != spriteRenderer.flipX);
         IsFacingRight = initialFacingRight;
-        if (attackRange != null)
+        initialAttackPos = new Vector3[attackRanges.Length];
+        initialAttackScale = new Vector3[attackRanges.Length];
+        for (int i = 0; i < attackRanges.Length; i++)
         {
-            initialAttackPos = attackRange.localPosition;
-            initialAttackScale = attackRange.localScale;
+            initialAttackPos[i] = attackRanges[i].transform.localPosition;
+            initialAttackScale[i] = attackRanges[i].transform.localScale;
         }
         if (sensor != null)
             sensor.facingRight = IsFacingRight;
@@ -170,7 +170,7 @@ public class EnemyController : MonoBehaviour
         ReceiveHit(damage, transform.position);
     }
 
-    // Goi tu HitBox cua Player. sourcePos la vi tri nguoi danh, dung de day lui.
+    // Goi tu PlayerAttackRange khi Player ra don. sourcePos la vi tri nguoi danh, dung de day lui.
     public void ReceiveHit(int damage, Vector2 sourcePos)
     {
         if (IsDead || IsDefending)
@@ -201,14 +201,39 @@ public class EnemyController : MonoBehaviour
         ChangeState(isGrounded ? (IEnemyStatePattern)enemyIdle : enemyJump);
     }
 
-    // Animation event o frame ra don cua cac clip tan cong.
-    public void DealDamage()
+    // Trong cua so Animation, chon event roi dien:
+    //   Int   = attackRangeIndex    (0 = Attack || 1 = AttackLong || 2 = AttackLong (1))
+    //   Float = knockbackMultiplier (0 = giu nguyen luc, 0.2 = con 20%)
+    //   String = "knockdown"        (danh nga Player: TakeHitRecover; de trong = TakeHit thuong)
+    public void DealDamage(AnimationEvent animationEvent)
     {
-        if (IsDead || player == null)
+        if (IsDead)
             return;
 
+        int attackRangeIndex = animationEvent.intParameter;
+        float knockbackMultiplier = animationEvent.floatParameter;
+        bool knockdown = string.Equals(animationEvent.stringParameter?.Trim(), "knockdown", StringComparison.OrdinalIgnoreCase);
+
+        if (attackRangeIndex < 0 || attackRangeIndex >= attackRanges.Length)
+        {
+            Debug.LogWarning($"EnemyController: khong co vung danh so {attackRangeIndex}, kiem tra AttackLong va event DealDamage.", this);
+            return;
+        }
+
+        PlayerController player = attackRanges[attackRangeIndex].Player;
+        Debug.Log("player: " + player);
+        if (player == null)
+            return;
+
+        KnockbackData knockback = CurrentAttackKnockback;
+        if (knockbackMultiplier > 0f)
+        {
+            knockback.force *= knockbackMultiplier;
+            knockback.upForce *= knockbackMultiplier;
+        }
+
         float facingDirX = IsFacingRight ? 1f : -1f;
-        player.ReceiveHit(CurrentAttackDamage, transform.position, CurrentAttackKnockback, facingDirX);
+        player.ReceiveHit(CurrentAttackDamage, transform.position, knockback, facingDirX, knockdown);
     }
 
     // Animation event giua clip Heal.
@@ -247,11 +272,19 @@ public class EnemyController : MonoBehaviour
         if (sensor != null)
             sensor.facingRight = IsFacingRight;
 
-        if (attackRange != null)
+        // lat tat ca vung danh theo huong mat
+        float sign = IsFacingRight == initialFacingRight ? 1f : -1f;
+        for (int i = 0; i < attackRanges.Length; i++)
         {
-            float sign = IsFacingRight == initialFacingRight ? 1f : -1f;
-            attackRange.localPosition = new Vector3(initialAttackPos.x * sign, initialAttackPos.y, initialAttackPos.z);
-            attackRange.localScale = new Vector3(initialAttackScale.x * sign, initialAttackScale.y, initialAttackScale.z);
+            Transform range = attackRanges[i].transform;
+            // vung nam trong vung khac da quay theo cha, lat nua se bi nguoc
+            if (range.parent != transform)
+                continue;
+
+            Vector3 pos = initialAttackPos[i];
+            Vector3 scale = initialAttackScale[i];
+            range.localPosition = new Vector3(pos.x * sign, pos.y, pos.z);
+            range.localScale = new Vector3(scale.x * sign, scale.y, scale.z);
         }
     }
 

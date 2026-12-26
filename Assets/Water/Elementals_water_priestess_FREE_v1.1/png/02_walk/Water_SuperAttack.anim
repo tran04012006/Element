@@ -165,17 +165,17 @@ AnimationClip:
   m_Events:
   - time: 0.73333335
     functionName: DealDamage
-    data: 
+    data: knockdown
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
-    intParameter: 0
+    intParameter: 2
     messageOptions: 0
   - time: 1.3333334
     functionName: DealDamage
-    data: 
+    data: knockdown
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
-    intParameter: 0
+    intParameter: 2
     messageOptions: 0
   - time: 1.875
     functionName: Recover

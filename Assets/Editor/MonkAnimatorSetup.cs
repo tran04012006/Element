@@ -8,7 +8,7 @@ using UnityEngine;
 // Cong cu dung Animator cho Ground Monk (player).
 // - Clip rong (chua co frame) se duoc dien sprite tu thu muc png tuong ung.
 // - Moi gia tri Status co mot Any State transition, xoa het transition cu giua cac state.
-// - Them event Recover / EnableHitBox / DisableHitBox neu clip chua co.
+// - Them event Recover / DealDamage neu clip chua co, xoa event EnableHitBox / DisableHitBox cu.
 // Chay lai nhieu lan duoc: clip da co frame va event da chinh tay se duoc giu nguyen.
 public static class MonkAnimatorSetup
 {
@@ -23,16 +23,16 @@ public static class MonkAnimatorSetup
         public int status;
         public bool loop;
         public bool recover;       // them event Recover o cuoi clip
-        public bool hitBox;        // them EnableHitBox/DisableHitBox neu clip chua co
+        public float dealDamageTime; // giay, them event DealDamage neu clip chua co; am = khong gay sat thuong
         public string spriteFolder; // dung de dien frame khi clip rong
 
-        public ClipEntry(string path, int status, bool loop, bool recover, bool hitBox = false, string spriteFolder = null)
+        public ClipEntry(string path, int status, bool loop, bool recover, float dealDamageTime = -1f, string spriteFolder = null)
         {
             this.path = Root + path;
             this.status = status;
             this.loop = loop;
             this.recover = recover;
-            this.hitBox = hitBox;
+            this.dealDamageTime = dealDamageTime;
             this.spriteFolder = spriteFolder != null ? Root + spriteFolder : null;
         }
     }
@@ -43,17 +43,18 @@ public static class MonkAnimatorSetup
         new ClipEntry("idle/Monk_Idle.anim",           0,  loop: true,  recover: false),
         new ClipEntry("run/Monk_Run.anim",             1,  loop: true,  recover: false),
         new ClipEntry("j_up/Monk_Jump.anim",           2,  loop: false, recover: false),
-        new ClipEntry("meditate/Monk_atk1.anim",       3,  loop: false, recover: true),
-        new ClipEntry("2_atk/Monk_atk2.anim",          4,  loop: false, recover: true),
-        new ClipEntry("2_atk/Monk_atk3.anim",          5,  loop: false, recover: true),
-        new ClipEntry("air_atk/Monk_AirAttack.anim",   6,  loop: false, recover: true),
+        new ClipEntry("meditate/Monk_atk1.anim",       3,  loop: false, recover: true, dealDamageTime: 0.3333f),
+        new ClipEntry("2_atk/Monk_atk2.anim",          4,  loop: false, recover: true, dealDamageTime: 0.4667f),
+        new ClipEntry("2_atk/Monk_atk3.anim",          5,  loop: false, recover: true, dealDamageTime: 0.3f), // truoc event Recover o 0.53s
+        new ClipEntry("air_atk/Monk_AirAttack.anim",   6,  loop: false, recover: true, dealDamageTime: 0.3667f),
         new ClipEntry("defend/Monk_TakeHit.anim",      7,  loop: false, recover: true),
         new ClipEntry("j_down/Monk_down.anim",         8,  loop: true,  recover: false),
         new ClipEntry("Monk_Roll.anim",                9,  loop: false, recover: true,  spriteFolder: "roll"),
-        new ClipEntry("Monk_Spattack.anim",            10, loop: false, recover: true,  hitBox: true, spriteFolder: "sp_atk"),
+        new ClipEntry("Monk_Spattack.anim",            10, loop: false, recover: true,  dealDamageTime: 1.2833f, spriteFolder: "sp_atk"),
         new ClipEntry("defend/Monk_Defend.anim",       11, loop: true,  recover: false),
         new ClipEntry("meditate/Monk_Meditate.anim",   12, loop: true,  recover: false, spriteFolder: "meditate"),
         new ClipEntry("MonkDeath.anim",                13, loop: false, recover: false, spriteFolder: "death"),
+        new ClipEntry("Monk_TakeHitRecover.anim",      14, loop: false, recover: true),
     };
 
     [MenuItem("Tools/Monk/Setup Animator")]
@@ -180,12 +181,11 @@ public static class MonkAnimatorSetup
         if (entry.recover && events.All(e => e.functionName != "Recover"))
             events.Add(new AnimationEvent { functionName = "Recover", time = endTime });
 
-        if (entry.hitBox && events.All(e => e.functionName != "EnableHitBox"))
-        {
-            // Uoc luong vung danh; mo Animation window de chinh lai cho khop frame.
-            events.Add(new AnimationEvent { functionName = "EnableHitBox", time = clip.length * 0.4f });
-            events.Add(new AnimationEvent { functionName = "DisableHitBox", time = clip.length * 0.85f });
-        }
+        // Event cua co che HitBox cu, PlayerController khong con cac ham nay.
+        events.RemoveAll(e => e.functionName == "EnableHitBox" || e.functionName == "DisableHitBox");
+
+        if (entry.dealDamageTime >= 0f && events.All(e => e.functionName != "DealDamage"))
+            events.Add(new AnimationEvent { functionName = "DealDamage", time = Mathf.Min(entry.dealDamageTime, endTime) });
 
         AnimationUtility.SetAnimationEvents(clip, events.OrderBy(e => e.time).ToArray());
         EditorUtility.SetDirty(clip);
