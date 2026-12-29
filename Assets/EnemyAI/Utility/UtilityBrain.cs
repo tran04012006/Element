@@ -56,10 +56,10 @@ public class UtilityBrain : MonoBehaviour
         if (controller.IsBusy)
             return;
 
-        Decide();
+        DecideBestAction();
     }
 
-    private void Decide()
+    private void DecideBestAction()
     {
         ctx.Refresh(controller);
         lastScores.Clear();
@@ -93,7 +93,7 @@ public class UtilityBrain : MonoBehaviour
             bool blockedInAir = !ctx.isGrounded && !action.usableInAir;
 
             float score = (onCooldown || blockedInAir) ? 0f : 
-            action.Score(ctx);
+            action.Score(ctx, isRunning);
             if (isRunning && score > 0f)
                 //ngăn ko cho 2 hành động đổi qua lại liên tục,
                 //trong trường hợp 2 hành động cứ liên tục chênh nhau 

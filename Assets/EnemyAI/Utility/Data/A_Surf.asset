@@ -14,10 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UtilityAction
   actionType: 3
   weight: 0.8
-  cooldown: 3
+  cooldown: 9
   usableInAir: 0
   considerations:
   - {fileID: 11400000, guid: febc1dcafafe2454da86614487af4524, type: 2}
   - {fileID: 11400000, guid: 034efdc2697fb054da3518e2ced4be6e, type: 2}
+  - {fileID: 11400000, guid: e2595b9cdc86a5540ad774790a5d65f9, type: 2}
+  - {fileID: 11400000, guid: 1bcf5a6da51041b41b7dbbee89c338e2, type: 2}
+  continueConsiderations:
+  - {fileID: 11400000, guid: febc1dcafafe2454da86614487af4524, type: 2}
   - {fileID: 11400000, guid: e2595b9cdc86a5540ad774790a5d65f9, type: 2}
   - {fileID: 11400000, guid: 1bcf5a6da51041b41b7dbbee89c338e2, type: 2}

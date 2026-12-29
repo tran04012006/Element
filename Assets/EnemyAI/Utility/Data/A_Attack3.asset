@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UtilityAction
   actionType: 6
   weight: 0.8
-  cooldown: 2
+  cooldown: 20
   usableInAir: 0
   considerations:
   - {fileID: 11400000, guid: df3d3c058fd00a946972f20772316330, type: 2}
   - {fileID: 11400000, guid: 1bcf5a6da51041b41b7dbbee89c338e2, type: 2}
+  continueConsiderations: []
