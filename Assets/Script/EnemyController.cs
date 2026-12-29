@@ -86,9 +86,10 @@ public class EnemyController : MonoBehaviour
     private Vector3[] initialAttackScale;
     // Cac vung danh theo thu tu trong Hierarchy: 0 = Attack (ngan), 1 = AttackLong (dai).
     private Attack[] attackRanges;
-
+    public SpriteShake spriteShake;
     private void Awake()
     {
+        spriteShake = GetComponent<SpriteShake>();
         _animator = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
@@ -145,6 +146,7 @@ public class EnemyController : MonoBehaviour
         if (newState == null || currentState == newState)
             return;
 
+
         currentState?.Exit();
 
         currentState = newState;
@@ -188,6 +190,9 @@ public class EnemyController : MonoBehaviour
                 return;
             }
         }
+
+        if (spriteShake != null)
+            spriteShake.Play();
 
         if (knockdown)
             ChangeState(enemyTakeHitRecover);

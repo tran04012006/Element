@@ -456,6 +456,7 @@ GameObject:
   - component: {fileID: 542699360}
   - component: {fileID: 542699361}
   - component: {fileID: 542699362}
+  - component: {fileID: 542699363}
   m_Layer: 0
   m_Name: Water
   m_TagString: Enemy
@@ -604,7 +605,7 @@ Transform:
   m_GameObject: {fileID: 542699351}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.6, y: -0.76, z: 0}
+  m_LocalPosition: {x: -1.45, y: -0.76, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -654,7 +655,7 @@ MonoBehaviour:
     upForce: 12
   superAttackKnockback:
     force: 3
-    upForce: 14
+    upForce: 20
   airAttackKnockback:
     force: 6
     upForce: 4
@@ -665,6 +666,7 @@ MonoBehaviour:
   attack2Recovery: 5
   attack3Recovery: 10
   superAttackRecovery: 17
+  spriteShake: {fileID: 0}
 --- !u!95 &542699358
 Animator:
   serializedVersion: 7
@@ -773,6 +775,21 @@ MonoBehaviour:
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.6}
   sortingOrder: 100
   hideWhenFull: 0
+--- !u!114 &542699363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 542699351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9badf0493da404489e3cd99d3fa4598, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  strength: 0.25
+  frequency: 30
+  duration: 0.4
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -1130,6 +1147,7 @@ GameObject:
   - component: {fileID: 976255493}
   - component: {fileID: 976255495}
   - component: {fileID: 976255494}
+  - component: {fileID: 976255496}
   m_Layer: 3
   m_Name: Monk
   m_TagString: Player
@@ -1279,7 +1297,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 2
   m_MaskInteraction: 0
   m_Sprite: {fileID: 6530179738444782934, guid: a4f77c26276a6594c9d936fa0f5f1599, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1344,17 +1362,18 @@ MonoBehaviour:
   _animator: {fileID: 0}
   spriteRenderer: {fileID: 0}
   rigidbody2D: {fileID: 0}
+  spriteShake: {fileID: 0}
   attack1Damage: 10
   attack2Damage: 10
   attack3Damage: 10
   airAttackDamage: 10
   specialAttackDamage: 10
   attack1Knockback:
-    force: 4
+    force: 2
     upForce: 2
   attack2Knockback:
-    force: 4
-    upForce: 2
+    force: 3
+    upForce: 3
   attack3Knockback:
     force: 4
     upForce: 2
@@ -1363,7 +1382,7 @@ MonoBehaviour:
     upForce: 2
   specialAttackKnockback:
     force: 4
-    upForce: 2
+    upForce: 3
   currentAttackType: 0
   isGround: 1
   isJumping: 0
@@ -1401,6 +1420,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHealth: 200
   current: 0
+--- !u!114 &976255496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 976255487}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9badf0493da404489e3cd99d3fa4598, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteShake
+  strength: 0.25
+  frequency: 30
+  duration: 0.4
 --- !u!1 &1077281407
 GameObject:
   m_ObjectHideFlags: 0

@@ -77,6 +77,7 @@ public class PlayerController : MonoBehaviour
     public Rigidbody2D rigidbody2D;
     // Cac vung danh theo thu tu trong Hierarchy, event DealDamage chon bang Int.
     private PlayerAttackRange[] attackRanges;
+    public SpriteShake spriteShake;
 
     //attack
     public int attack1Damage = 10;
@@ -116,6 +117,8 @@ public class PlayerController : MonoBehaviour
         _animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         rigidbody2D = GetComponent<Rigidbody2D>();
+        spriteShake = GetComponent<SpriteShake>();
+
         //player
         playerIdle = new PlayerIdle(this);
         playerRun = new PlayerRun(this);
@@ -332,6 +335,9 @@ public class PlayerController : MonoBehaviour
             Die();
             return;
         }
+
+        if (spriteShake != null)
+            spriteShake.Play();
 
         if (knockdown)
             ChangeState(playerTakeHitRecover);
