@@ -194,7 +194,7 @@ public class PlayerController : MonoBehaviour
         if (moveX == -1 && Input.GetKey(leftKey))
         {
             //di sang trai
-            Debug.Log("di sang trai");
+            //Debug.Log("di sang trai");
             isRight = false;
             spriteRenderer.flipX = true;
             attackRange.SetOffset(new Vector2(-1.142364f, -0.1456808f));

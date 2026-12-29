@@ -75,6 +75,14 @@ public class EnemyController : MonoBehaviour
     public EnemyTakeHit enemyTakeHit;
     public EnemyDeath enemyDeath;
 
+    [Header("Recovery (so giay ho sau tung don)")]
+    public float attack1Recovery = 4f;
+    public float attack2Recovery = 5f;
+    public float attack3Recovery = 10f;
+    public float superAttackRecovery = 17f;
+    public float CurrentAttackRecovery { get; set; }
+    public EnemyRecovery enemyRecovery;
+
     // Gia tri ban dau cua tung vung trong attackRanges, de lat doi xung theo huong mat.
     private bool initialFacingRight;
     private Vector3[] initialAttackPos;
@@ -113,17 +121,18 @@ public class EnemyController : MonoBehaviour
         enemyPatrol = new EnemyPatrol(this);
         enemyChase = new EnemyChase(this, 3, () => moveSpeed);
         enemySurf = new EnemyChase(this, 4, () => surfSpeed);
-        enemyAttack1 = new EnemyOneShot(this, 1, () => attack1Damage, () => attack1Knockback);
-        enemyAttack2 = new EnemyOneShot(this, 5, () => attack2Damage, () => attack2Knockback);
-        enemyAttack3 = new EnemyOneShot(this, 6, () => attack3Damage, () => attack3Knockback);
-        enemySuperAttack = new EnemyOneShot(this, 7, () => superAttackDamage, () => superAttackKnockback);
-        enemyAirAttack = new EnemyOneShot(this, 8, () => airAttackDamage, () => airAttackKnockback);
+        enemyAttack1 = new EnemyOneShot(this, 1, () => attack1Damage, () => attack1Knockback, () => attack1Recovery);
+        enemyAttack2 = new EnemyOneShot(this, 5, () => attack2Damage, () => attack2Knockback, () => attack2Recovery);
+        enemyAttack3 = new EnemyOneShot(this, 6, () => attack3Damage, () => attack3Knockback, () => attack3Recovery);
+        enemySuperAttack = new EnemyOneShot(this, 7, () => superAttackDamage, () => superAttackKnockback, () => superAttackRecovery);
+        enemyAirAttack = new EnemyOneShot(this, 8, () => airAttackDamage, () => airAttackKnockback, () => 0f); //air ko có recovery
         enemyJump = new EnemyJump(this);
         enemyTumble = new EnemyTumble(this);
         enemyDefend = new EnemyDefend(this);
         enemyHeal = new EnemyHeal(this);
         enemyTakeHit = new EnemyTakeHit(this);
         enemyDeath = new EnemyDeath(this);
+        enemyRecovery = new EnemyRecovery(this);
 
         ChangeState(enemyIdle);
     }
@@ -197,6 +206,15 @@ public class EnemyController : MonoBehaviour
         if (IsDead)
             return;
 
+        if (currentState == enemyAttack1 || currentState == enemyAttack2 ||
+    currentState == enemyAttack3 || currentState == enemySuperAttack)
+        {
+            if (isGrounded == true && CurrentAttackRecovery > 0f)
+            {
+                ChangeState(enemyRecovery);
+                return;
+            }
+        }
         IsBusy = false;
         ChangeState(isGrounded ? (IEnemyStatePattern)enemyIdle : enemyJump);
     }
