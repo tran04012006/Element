@@ -37,12 +37,8 @@ public class EnemyController : MonoBehaviour
     public KnockbackData attack3Knockback = new KnockbackData(8f, 3f);
     public KnockbackData superAttackKnockback = new KnockbackData(12f, 6f);
     public KnockbackData airAttackKnockback = new KnockbackData(6f, 4f);
-    [Tooltip("Luc Water bi day lui khi trung don cua Player.")]
-    public float receiveKnockbackForce = 4f;
     public int CurrentAttackDamage { get; set; }
     public KnockbackData CurrentAttackKnockback { get; set; }
-    // Vi tri nguoi danh trong lan trung don gan nhat, EnemyTakeHit dung de day lui.
-    public Vector2 LastHitSource { get; private set; }
 
     [Header("Facing")]
     [Tooltip("Sprite goc (flipX = false) quay mat sang phai?")]
@@ -73,6 +69,7 @@ public class EnemyController : MonoBehaviour
     public EnemyDefend enemyDefend;
     public EnemyHeal enemyHeal;
     public EnemyTakeHit enemyTakeHit;
+    public EnemyTakeHitRecover enemyTakeHitRecover;
     public EnemyDeath enemyDeath;
 
     [Header("Recovery (so giay ho sau tung don)")]
@@ -131,6 +128,7 @@ public class EnemyController : MonoBehaviour
         enemyDefend = new EnemyDefend(this);
         enemyHeal = new EnemyHeal(this);
         enemyTakeHit = new EnemyTakeHit(this);
+        enemyTakeHitRecover = new EnemyTakeHitRecover(this);
         enemyDeath = new EnemyDeath(this);
         enemyRecovery = new EnemyRecovery(this);
 
@@ -174,18 +172,12 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    public void ReceiveHit(int damage)
-    {
-        ReceiveHit(damage, transform.position);
-    }
-
     // Goi tu PlayerAttackRange khi Player ra don. sourcePos la vi tri nguoi danh, dung de day lui.
-    public void ReceiveHit(int damage, Vector2 sourcePos)
+    // knockdown = true: bi danh nga roi dung day (TakeHitRecover) thay vi TakeHit thuong.
+    public void ReceiveHit(int damage, Vector2 sourcePos, KnockbackData knockback, float facingDirX, bool knockdown = false)
     {
         if (IsDead || IsDefending)
             return;
-
-        LastHitSource = sourcePos;
 
         if (health != null)
         {
@@ -197,7 +189,12 @@ public class EnemyController : MonoBehaviour
             }
         }
 
-        ChangeState(enemyTakeHit);
+        if (knockdown)
+            ChangeState(enemyTakeHitRecover);
+        else
+            ChangeState(enemyTakeHit);
+        // dat o day thay vi EnemyTakeHit.Enter: don nhieu hit khong goi lai Enter
+        CombatUtils.Knockback(rb, sourcePos, knockback.force, knockback.upForce, facingDirX);
     }
 
     // Animation event o cuoi cac clip one-shot: tra quyen quyet dinh ve UtilityBrain.

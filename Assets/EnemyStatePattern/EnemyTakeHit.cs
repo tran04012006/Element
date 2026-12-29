@@ -16,8 +16,6 @@ public class EnemyTakeHit : IEnemyStatePattern
     public void Enter()
     {
         _enemyController.IsBusy = true;
-        // bi day lui ra xa nguoi danh
-        CombatUtils.Knockback(_enemyController.rb, _enemyController.LastHitSource, _enemyController.receiveKnockbackForce);
         _animator.SetInteger("Status", 2);
     }
 

@@ -6,27 +6,31 @@ using UnityEngine;
 public class PlayerAttackRange : MonoBehaviour
 {
     private BoxCollider2D _boxCollider2D;
+    private Vector2 initialOffset; // offset trong Inspector, dat theo huong quay phai
     private readonly List<EnemyController> enemies = new List<EnemyController>();
 
     private void Awake()
     {
         _boxCollider2D = GetComponent<BoxCollider2D>();
+        initialOffset = _boxCollider2D.offset;
     }
 
-    public void SetOffset(Vector2 offset)
+    // Lat vung danh doi xung theo huong mat cua Monk.
+    public void SetFacing(bool facingRight)
     {
+        Vector2 offset = new Vector2(facingRight ? initialOffset.x : -initialOffset.x, initialOffset.y);
         // chi gan khi doi huong, tranh tao lai collider moi frame
         if (_boxCollider2D.offset != offset)
             _boxCollider2D.offset = offset;
     }
 
-    public void DealDamage(int damage, Vector2 sourcePos)
+    public void DealDamage(int damage, Vector2 sourcePos, KnockbackData knockback, float facingDirX, bool knockdown)
     {
         // duyet nguoc: enemy chet se tat collider va co the bi xoa khoi list ngay trong vong lap
         for (int i = enemies.Count - 1; i >= 0; i--)
         {
             if (enemies[i] != null)
-                enemies[i].ReceiveHit(damage, sourcePos);
+                enemies[i].ReceiveHit(damage, sourcePos, knockback, facingDirX, knockdown);
         }
     }
 

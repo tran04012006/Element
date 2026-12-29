@@ -56,6 +56,7 @@ public static class WaterAnimatorSetup
         new ClipEntry("02_walk/Water_Depend.anim",        12, loop: true,  recover: false),
         new ClipEntry("02_walk/Water_Heal.anim",          13, loop: false, recover: true, applyHeal: true),
         new ClipEntry("02_walk/Water_Death.anim",         14, loop: false, recover: false),
+        new ClipEntry("15_takehit_recover/Water_Takehit_Recover.anim", 15, loop: false, recover: true),
     };
 
     [MenuItem("Tools/Water/Setup Animator")]

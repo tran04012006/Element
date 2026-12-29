@@ -159,10 +159,10 @@ AnimationClip:
     messageOptions: 0
   - time: 1.0166667
     functionName: DealDamage
-    data: 
+    data: knockdown
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
-    intParameter: 0
+    intParameter: 1
     messageOptions: 0
   - time: 1.3166667
     functionName: Recover

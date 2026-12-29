@@ -4,5 +4,6 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "AI/Utility/Considerations/CanSeeTarget", fileName = "C_CanSeeTarget")]
 public class CanSeeTargetConsideration : Consideration
 {
-    public override float GetInput(AIContext ctx) => ctx.canSeeTarget ? 1f : 0f;
+    public override float GetInput(AIContext ctx) => 
+    ctx.canSeeTarget ? 1f : 0f;
 }

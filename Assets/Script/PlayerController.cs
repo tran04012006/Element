@@ -75,11 +75,24 @@ public class PlayerController : MonoBehaviour
     public Animator _animator;
     public SpriteRenderer spriteRenderer;
     public Rigidbody2D rigidbody2D;
-    
+    // Cac vung danh theo thu tu trong Hierarchy, event DealDamage chon bang Int.
+    private PlayerAttackRange[] attackRanges;
+
     //attack
-    [Tooltip("Object con chua trigger tam danh.")]
-    public PlayerAttackRange attackRange;
-    public int attackDamage = 10;
+    public int attack1Damage = 10;
+    public int attack2Damage = 10;
+    public int attack3Damage = 10;
+    public int airAttackDamage = 10;
+    public int specialAttackDamage = 10;
+    [Header("Knockback (luc day lui enemy cua tung don)")]
+    public KnockbackData attack1Knockback = new KnockbackData(4f, 2f);
+    public KnockbackData attack2Knockback = new KnockbackData(4f, 2f);
+    public KnockbackData attack3Knockback = new KnockbackData(4f, 2f);
+    public KnockbackData airAttackKnockback = new KnockbackData(4f, 2f);
+    public KnockbackData specialAttackKnockback = new KnockbackData(4f, 2f);
+    // PlayerAttack.Enter gan theo don dang danh, DealDamage doc hai gia tri nay.
+    public int CurrentAttackDamage { get; set; }
+    public KnockbackData CurrentAttackKnockback { get; set; }
     public enum AttackType
     {
         Attack1,
@@ -117,7 +130,7 @@ public class PlayerController : MonoBehaviour
         ChangeState(playerIdle);
         currentAttackType = AttackType.NoAttack;
         //attack
-        attackRange = GetComponentInChildren<PlayerAttackRange>();
+        attackRanges = GetComponentsInChildren<PlayerAttackRange>();
         health = GetComponent<PlayerHealth>();
         if (health == null)
         {
@@ -197,7 +210,7 @@ public class PlayerController : MonoBehaviour
             //Debug.Log("di sang trai");
             isRight = false;
             spriteRenderer.flipX = true;
-            attackRange.SetOffset(new Vector2(-1.142364f, -0.1456808f));
+            FlipAttackRanges();
         }
         
         if (moveX == 1 && Input.GetKey(rightKey))
@@ -205,7 +218,7 @@ public class PlayerController : MonoBehaviour
             //di sang phai
             isRight = true;
             spriteRenderer.flipX = false;
-            attackRange.SetOffset(new Vector2(1.142364f, -0.1456808f));
+            FlipAttackRanges();
         }
 
         if (Input.GetKey(upKey))
@@ -219,6 +232,13 @@ public class PlayerController : MonoBehaviour
         }
     }
     
+    // lat tat ca vung danh theo huong mat
+    private void FlipAttackRanges()
+    {
+        foreach (PlayerAttackRange range in attackRanges)
+            range.SetFacing(isRight);
+    }
+
     public void ChangeState(IPlayerStatePattern newState)
     {
         if (currentState == newState)
@@ -352,13 +372,34 @@ public class PlayerController : MonoBehaviour
         ChangeState(playerDeath);
     }
 
-    // Animation event o frame ra don cua cac clip tan cong.
-    public void DealDamage()
+    // Animation event o frame ra don cua cac clip tan cong. Trong cua so Animation, chon event roi dien:
+    //   Int   = thu tu vung danh PlayerAttackRange trong Hierarchy (0 = HitBox)
+    //   Float = knockbackMultiplier (0 = giu nguyen luc, 0.2 = con 20%)
+    //   String = "knockdown"        (danh nga enemy: TakeHitRecover; de trong = TakeHit thuong)
+    public void DealDamage(AnimationEvent animationEvent)
     {
         // don da bi ngat (trung don, chet) thi khong gay sat thuong
         if (isDead || currentState != playerAttack)
             return;
 
-        attackRange.DealDamage(attackDamage, transform.position);
+        int attackRangeIndex = animationEvent.intParameter;
+        float knockbackMultiplier = animationEvent.floatParameter;
+        bool knockdown = string.Equals(animationEvent.stringParameter?.Trim(), "knockdown", StringComparison.OrdinalIgnoreCase);
+
+        if (attackRangeIndex < 0 || attackRangeIndex >= attackRanges.Length)
+        {
+            Debug.LogWarning($"PlayerController: khong co vung danh so {attackRangeIndex}, kiem tra PlayerAttackRange va event DealDamage.", this);
+            return;
+        }
+
+        KnockbackData knockback = CurrentAttackKnockback;
+        if (knockbackMultiplier > 0f)
+        {
+            knockback.force *= knockbackMultiplier;
+            knockback.upForce *= knockbackMultiplier;
+        }
+
+        float facingDirX = isRight ? 1f : -1f;
+        attackRanges[attackRangeIndex].DealDamage(CurrentAttackDamage, transform.position, knockback, facingDirX, knockdown);
     }
 }

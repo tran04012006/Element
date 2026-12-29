@@ -177,7 +177,7 @@ AnimationClip:
     floatParameter: 0
     intParameter: 2
     messageOptions: 0
-  - time: 1.875
+  - time: 1.8916667
     functionName: Recover
     data: 
     objectReferenceParameter: {fileID: 0}
