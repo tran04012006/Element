@@ -892,7 +892,6 @@ MonoBehaviour:
   attack2Recovery: 5
   attack3Recovery: 10
   superAttackRecovery: 17
-  spriteShake: {fileID: 0}
 --- !u!95 &542699358
 Animator:
   serializedVersion: 7
@@ -2776,7 +2775,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 2
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.64779866, g: 0.27093458, b: 0.1254902, a: 1}
@@ -3178,6 +3177,7 @@ GameObject:
   - component: {fileID: 1229777995}
   - component: {fileID: 1229777998}
   - component: {fileID: 1229777997}
+  - component: {fileID: 1229777999}
   m_Layer: 0
   m_Name: HitFeedback
   m_TagString: Untagged
@@ -3279,6 +3279,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HitFeedbackPlayer
   useShake: 1
   useHitStop: 1
+--- !u!114 &1229777999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1229777992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59c2326c9dfe5824696f838741789985, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitSparkPool
+  prefab: {fileID: 5579775040837879982, guid: 837775400a9793646976719dd8a2a0d6, type: 3}
+  defaultCapacity: 5
+  maxSize: 20
 --- !u!1 &1253815722
 GameObject:
   m_ObjectHideFlags: 0

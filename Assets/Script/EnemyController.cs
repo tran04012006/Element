@@ -86,7 +86,7 @@ public class EnemyController : MonoBehaviour
     private Vector3[] initialAttackScale;
     // Cac vung danh theo thu tu trong Hierarchy: 0 = Attack (ngan), 1 = AttackLong (dai).
     private Attack[] attackRanges;
-    public SpriteShake spriteShake;
+    private SpriteShake spriteShake;
     private void Awake()
     {
         spriteShake = GetComponent<SpriteShake>();
@@ -176,7 +176,7 @@ public class EnemyController : MonoBehaviour
 
     // Goi tu PlayerAttackRange khi Player ra don. sourcePos la vi tri nguoi danh, dung de day lui.
     // knockdown = true: bi danh nga roi dung day (TakeHitRecover) thay vi TakeHit thuong.
-    public void ReceiveHit(int damage, Vector2 sourcePos, 
+    public void ReceiveHit(int damage, Vector2 sourcePos,
     KnockbackData knockback, float facingDirX, bool knockdown = false, HitFeedbackProfile feedback = null)
     {
         if (IsDead || IsDefending)
@@ -196,6 +196,9 @@ public class EnemyController : MonoBehaviour
 
         if (spriteShake != null)
             spriteShake.Play();
+
+        if (HitSparkPool.Instance != null)
+            HitSparkPool.Instance.Play(transform.position);
 
         if (knockdown)
             ChangeState(enemyTakeHitRecover);

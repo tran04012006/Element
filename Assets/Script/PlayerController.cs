@@ -347,6 +347,8 @@ public class PlayerController : MonoBehaviour
         if (spriteShake != null)
             spriteShake.Play();
 
+        if (HitSparkPool.Instance != null)
+            HitSparkPool.Instance.Play(transform.position);
         if (knockdown)
             ChangeState(playerTakeHitRecover);
         else
