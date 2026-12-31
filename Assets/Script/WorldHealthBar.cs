@@ -22,7 +22,8 @@ public class WorldHealthBar : MonoBehaviour
     private static Sprite pixelCenter;
     private static Sprite pixelLeft;
 
-    private void Awake()
+    // Start chu khong phai Awake: Awake van chay khi component bi tat, thanh mau se van hien
+    private void Start()
     {
         //lấy IHealth ra, tức là lấy
         //PlayerHealth hoặc EnemyHealth  

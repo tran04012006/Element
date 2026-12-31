@@ -176,7 +176,8 @@ public class EnemyController : MonoBehaviour
 
     // Goi tu PlayerAttackRange khi Player ra don. sourcePos la vi tri nguoi danh, dung de day lui.
     // knockdown = true: bi danh nga roi dung day (TakeHitRecover) thay vi TakeHit thuong.
-    public void ReceiveHit(int damage, Vector2 sourcePos, KnockbackData knockback, float facingDirX, bool knockdown = false)
+    public void ReceiveHit(int damage, Vector2 sourcePos, 
+    KnockbackData knockback, float facingDirX, bool knockdown = false, HitFeedbackProfile feedback = null)
     {
         if (IsDead || IsDefending)
             return;
@@ -184,6 +185,8 @@ public class EnemyController : MonoBehaviour
         if (health != null)
         {
             health.TakeDamage(damage);
+            if (feedback != null && HitFeedbackPlayer.Instance != null)
+                HitFeedbackPlayer.Instance.Play(feedback, transform.position);
             if (health.IsDead)
             {
                 ChangeState(enemyDeath);
@@ -241,7 +244,7 @@ public class EnemyController : MonoBehaviour
         }
 
         PlayerController player = attackRanges[attackRangeIndex].Player;
-        Debug.Log("player: " + player);
+        //Debug.Log("player: " + player);
         if (player == null)
             return;
 

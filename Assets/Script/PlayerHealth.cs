@@ -4,6 +4,7 @@ using UnityEngine;
 public class PlayerHealth : MonoBehaviour, IHealth
 {
     public int maxHealth = 100;
+    public event System.Action OnDamaged;
     [SerializeField] private int current;
 
     public int Current => current;
@@ -19,6 +20,7 @@ public class PlayerHealth : MonoBehaviour, IHealth
     public void TakeDamage(int amount)
     {
         current = Mathf.Max(0, current - amount);
+        OnDamaged?.Invoke();
     }
 
     public void Heal(int amount)

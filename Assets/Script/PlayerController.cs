@@ -91,6 +91,14 @@ public class PlayerController : MonoBehaviour
     public KnockbackData attack3Knockback = new KnockbackData(4f, 2f);
     public KnockbackData airAttackKnockback = new KnockbackData(4f, 2f);
     public KnockbackData specialAttackKnockback = new KnockbackData(4f, 2f);
+
+    [Header("HitFeedbackProfile")]
+    public HitFeedbackProfile attack1Feedback;
+    public HitFeedbackProfile attack2Feedback;
+    public HitFeedbackProfile attack3Feedback;
+    public HitFeedbackProfile airAttackFeedback;
+    public HitFeedbackProfile specialAttackFeedback;
+    public HitFeedbackProfile CurrentAttackFeedback { get; set; }
     // PlayerAttack.Enter gan theo don dang danh, DealDamage doc hai gia tri nay.
     public int CurrentAttackDamage { get; set; }
     public KnockbackData CurrentAttackKnockback { get; set; }
@@ -406,6 +414,6 @@ public class PlayerController : MonoBehaviour
         }
 
         float facingDirX = isRight ? 1f : -1f;
-        attackRanges[attackRangeIndex].DealDamage(CurrentAttackDamage, transform.position, knockback, facingDirX, knockdown);
+        attackRanges[attackRangeIndex].DealDamage(CurrentAttackDamage, transform.position, knockback, facingDirX, knockdown, CurrentAttackFeedback);
     }
 }

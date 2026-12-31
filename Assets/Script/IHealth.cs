@@ -5,4 +5,5 @@ public interface IHealth
     int Max { get; }
     float Percent { get; }
     bool IsDead { get; }
+    event System.Action OnDamaged; // goi moi khi bi mat mau (HitFlash dung)
 }

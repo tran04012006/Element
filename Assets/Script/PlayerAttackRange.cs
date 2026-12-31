@@ -24,13 +24,13 @@ public class PlayerAttackRange : MonoBehaviour
             _boxCollider2D.offset = offset;
     }
 
-    public void DealDamage(int damage, Vector2 sourcePos, KnockbackData knockback, float facingDirX, bool knockdown)
+    public void DealDamage(int damage, Vector2 sourcePos, KnockbackData knockback, float facingDirX, bool knockdown, HitFeedbackProfile feedback)
     {
         // duyet nguoc: enemy chet se tat collider va co the bi xoa khoi list ngay trong vong lap
         for (int i = enemies.Count - 1; i >= 0; i--)
         {
             if (enemies[i] != null)
-                enemies[i].ReceiveHit(damage, sourcePos, knockback, facingDirX, knockdown);
+                enemies[i].ReceiveHit(damage, sourcePos, knockback, facingDirX, knockdown, feedback);
         }
     }
 
